@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bütçe Dashboard">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Bütçe Dashboard">
+    <meta name="description" content="Kişisel bütçe takip ve canlı döviz/altın dashboard'ı">
+    <title>Bütçe Dashboard</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQsO8dMOnZSBEYXNoYm9hcmQiLCJzaG9ydF9uYW1lIjoiQsO8dMOnZSIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMGYxNzJhIiwidGhlbWVfY29sb3IiOiIjMGYxNzJhIiwiaWNvbnMiOlt7InNyYyI6Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vQGZvcnRhd2Vzb21lL2ZvbnRhd2Vzb21lLWZyZWVANi40LjAvc3ZnL3MvZmEtd2FsbGV0LnN2ZyIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --gold: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Safe area for notched phones */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .container {
+                padding-top: max(16px, env(safe-area-inset-top));
+                padding-bottom: max(16px, env(safe-area-inset-bottom));
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--surface-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .ticker-bar {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+
+        .ticker-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            flex: 1;
+            scroll-snap-align: start;
+        }
+
+        .ticker-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .ticker-icon.gold { background: rgba(251, 191, 36, 0.15); color: var(--gold); }
+        .ticker-icon.dollar { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .ticker-icon.euro { background: rgba(59, 130, 246, 0.15); color: var(--info); }
+        .ticker-icon.gbp { background: rgba(236, 72, 153, 0.15); color: var(--secondary); }
+
+        .ticker-info h4 {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ticker-info .price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'SF Mono', 'Courier New', monospace;
+        }
+
+        .ticker-info .change {
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .change.up { color: var(--success); }
+        .change.down { color: var(--danger); }
+
+        .api-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 5px 10px;
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .api-status .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .api-status .dot.error {
+            background: var(--danger);
+            animation: none;
+        }
+
+        .api-status .dot.warning {
+            background: var(--warning);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .card-value.income { color: var(--success); }
+        .card-value.expense { color: var(--danger); }
+        .card-value.balance { color: var(--primary); }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--surface-light);
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.income { background: linear-gradient(90deg, var(--success), #34d399); }
+        .progress-fill.expense { background: linear-gradient(90deg, var(--danger), #f87171); }
+
+        .transactions-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .transactions-section {
+                grid-template-columns: 1fr;
+            }
+            .ticker-bar {
+                flex-direction: row;
+            }
+            .ticker-item {
+                min-width: 180px;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .card-value {
+                font-size: 24px;
+            }
+            .btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            .btn span {
+                display: none;
+            }
+            .header-actions {
+                gap: 6px;
+            }
+        }
+
+        .transaction-list {
+            max-height: 350px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:active {
+            transform: scale(0.98);
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .transaction-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .transaction-icon.income { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .transaction-icon.expense { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        .transaction-details {
+            min-width: 0;
+        }
+
+        .transaction-details h4 {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .transaction-details p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .transaction-amount.income { color: var(--success); }
+        .transaction-amount.expense { color: var(--danger); }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            margin-left: 8px;
+            touch-action: manipulation;
+        }
+
+        .delete-btn:active {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            animation: modalSlideUp 0.3s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @keyframes modalSlideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        @media (min-width: 769px) {
+            .modal-overlay {
+                align-items: center;
+            }
+            .modal {
+                border-radius: 24px;
+                border-bottom: 1px solid var(--border);
+                animation: modalIn 0.3s ease;
+            }
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .close-btn:active {
+            background: var(--surface-light);
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .type-option {
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 14px;
+            touch-action: manipulation;
+        }
+
+        .type-option:active {
+            transform: scale(0.97);
+        }
+
+        .type-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .type-option.income.selected {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .type-option.expense.selected {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-top: 16px;
+        }
+
+        .month-selector {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .month-selector::-webkit-scrollbar {
+            display: none;
+        }
+
+        .month-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .month-btn:active {
+            transform: scale(0.95);
+        }
+
+        .month-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .category-maas { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .category-ekgelir { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .category-kira { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .category-market { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .category-fatura { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+        .category-ulasim { background: rgba(236, 72, 153, 0.15); color: #f472b6; }
+        .category-saglik { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+        .category-eglence { background: rgba(249, 115, 22, 0.15); color: #fb923c; }
+        .category-diger { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.03);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-box h5 {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-box p {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .currency-toggle {
+            display: flex;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 3px;
+            border: 1px solid var(--border);
+        }
+
+        .currency-toggle button {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .currency-toggle button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 14px 24px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 2000;
+            max-width: 90vw;
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .notification.success { border-left: 4px solid var(--success); }
+        .notification.error { border-left: 4px solid var(--danger); }
+
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .refresh-btn:active {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .refresh-btn.spinning i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .last-update {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: none;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        @media (max-width: 768px) {
+            .bottom-nav {
+                display: flex;
+            }
+            .container {
+                padding-bottom: 80px;
+            }
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 500;
+            border: none;
+            background: none;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .bottom-nav-item.active {
+            color: var(--primary);
+        }
+
+        .bottom-nav-item i {
+            font-size: 20px;
+        }
+
+        .swipe-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 8px;
+            opacity: 0.6;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-light);
+            border-radius: 3px;
+        }
+
+        .pull-refresh {
+            text-align: center;
+            padding: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .pull-refresh.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <h1>Bütçe</h1>
+            </div>
+            <div class="header-actions">
+                <div class="currency-toggle">
+                    <button class="active" onclick="setCurrency('TRY')">₺</button>
+                    <button onclick="setCurrency('USD')">$</button>
+                    <button onclick="setCurrency('EUR')">€</button>
+                </div>
+                <button class="btn btn-primary btn-icon" onclick="openModal()" title="Yeni İşlem">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="btn btn-danger btn-icon" onclick="clearAllData()" title="Tümünü Sil">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="pull-refresh" id="pullRefresh">
+            <i class="fas fa-arrow-down"></i> Yenilemek için aşağı çekin
+        </div>
+
+        <!-- Canlı Kur Bantı -->
+        <div class="ticker-bar" id="tickerBar">
+            <div class="ticker-item">
+                <div class="ticker-icon gold"><i class="fas fa-coins"></i></div>
+                <div class="ticker-info">
+                    <h4>Gram Altın</h4>
+                    <div class="price" id="goldPrice">--</div>
+                    <div class="change" id="goldChange">--</div>
+                </div>
+            </div>
+            <div class="ticker-item">
+                <div class="ticker-icon dollar"><i class="fas fa-dollar-sign"></i></div>
+                <div class="ticker-info">
+                    <h4>USD/TRY</h4>
+                    <div class="price" id="usdPrice">--</div>
+                    <div class="change" id="usdChange">--</div>
+                </div>
+            </div>
+            <div class="ticker-item">
+                <div class="ticker-icon euro"><i class="fas fa-euro-sign"></i></div>
+                <div class="ticker-info">
+                    <h4>EUR/TRY</h4>
+                    <div class="price" id="eurPrice">--</div>
+                    <div class="change" id="eurChange">--</div>
+                </div>
+            </div>
+            <div class="ticker-item">
+                <div class="ticker-icon gbp"><i class="fas fa-sterling-sign"></i></div>
+                <div class="ticker-info">
+                    <h4>GBP/TRY</h4>
+                    <div class="price" id="gbpPrice">--</div>
+                    <div class="change" id="gbpChange">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div class="api-status" id="apiStatus">
+                <span class="dot" id="apiDot"></span>
+                <span id="apiText">Bağlanıyor...</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()" title="Yenile">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <span class="last-update" id="lastUpdate">--</span>
+            </div>
+        </div>
+
+        <!-- Ay Seçici -->
+        <div class="month-selector" id="monthSelector"></div>
+
+        <!-- Özet Kartlar -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-arrow-down" style="color: var(--success)"></i> Toplam Gelir</div>
+                </div>
+                <div class="card-value income" id="totalIncome">₺0,00</div>
+                <div class="card-subtitle">Bu ayki toplam geliriniz</div>
+                <div class="progress-bar">
+                    <div class="progress-fill income" id="incomeProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-arrow-up" style="color: var(--danger)"></i> Toplam Gider</div>
+                </div>
+                <div class="card-value expense" id="totalExpense">₺0,00</div>
+                <div class="card-subtitle">Bu ayki toplam gideriniz</div>
+                <div class="progress-bar">
+                    <div class="progress-fill expense" id="expenseProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-wallet" style="color: var(--primary)"></i> Net Bakiye</div>
+                </div>
+                <div class="card-value balance" id="netBalance">₺0,00</div>
+                <div class="card-subtitle">Gelir - Gider farkı</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h5>İşlem</h5>
+                        <p id="transactionCount">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h5>Ort. Harcama</h5>
+                        <p id="avgExpense">₺0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafikler -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-chart-pie" style="color: var(--secondary)"></i> Kategori</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-chart-line" style="color: var(--info)"></i> Trend</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- İşlem Listeleri -->
+        <div class="transactions-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-list" style="color: var(--success)"></i> Gelirler</div>
+                </div>
+                <div class="transaction-list" id="incomeList">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Henüz gelir kaydı yok</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-list" style="color: var(--danger)"></i> Giderler</div>
+                </div>
+                <div class="transaction-list" id="expenseList">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Henüz gider kaydı yok</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav">
+        <button class="bottom-nav-item active" onclick="scrollToTop()">
+            <i class="fas fa-home"></i>
+            <span>Ana Sayfa</span>
+        </button>
+        <button class="bottom-nav-item" onclick="openModal()">
+            <i class="fas fa-plus-circle"></i>
+            <span>Ekle</span>
+        </button>
+        <button class="bottom-nav-item" onclick="manualRefresh()">
+            <i class="fas fa-sync-alt"></i>
+            <span>Yenile</span>
+        </button>
+    </nav>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Yeni İşlem</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="type-selector">
+                <div class="type-option income" onclick="selectType('income')">
+                    <i class="fas fa-arrow-down" style="color: var(--success); font-size: 18px; display: block; margin-bottom: 6px;"></i>
+                    Gelir
+                </div>
+                <div class="type-option expense selected" onclick="selectType('expense')">
+                    <i class="fas fa-arrow-up" style="color: var(--danger); font-size: 18px; display: block; margin-bottom: 6px;"></i>
+                    Gider
+                </div>
+            </div>
+
+            <form id="transactionForm" onsubmit="saveTransaction(event)">
+                <div class="form-group">
+                    <label>Açıklama</label>
+                    <input type="text" id="desc" placeholder="Örn: Maaş, Market..." required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tutar</label>
+                        <input type="number" id="amount" placeholder="0,00" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tarih</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="category" required>
+                        <option value="">Kategori seçin</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; margin-top: 8px;">
+                    <i class="fas fa-save"></i> Kaydet
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bildirim -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">İşlem başarılı!</span>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        let transactions = JSON.parse(localStorage.getItem('budget_transactions')) || [];
+        let currentCurrency = localStorage.getItem('budget_currency') || 'TRY';
+        let selectedType = 'expense';
+        let selectedMonth = new Date().toISOString().slice(0, 7);
+        let categoryChart = null;
+        let trendChart = null;
+        let exchangeRates = { USD: 1, EUR: 1, GBP: 1, GOLD: 1, GOLD_USD: 1 };
+        let previousRates = {};
+
+        const categories = {
+            income: [
+                { value: 'maas', label: 'Maaş', icon: 'fa-money-bill-wave' },
+                { value: 'ekgelir', label: 'Ek Gelir', icon: 'fa-briefcase' },
+                { value: 'yatirim', label: 'Yatırım', icon: 'fa-chart-line' },
+                { value: 'diger-gelir', label: 'Diğer', icon: 'fa-plus-circle' }
+            ],
+            expense: [
+                { value: 'kira', label: 'Kira', icon: 'fa-home' },
+                { value: 'market', label: 'Market', icon: 'fa-shopping-cart' },
+                { value: 'fatura', label: 'Fatura', icon: 'fa-bolt' },
+                { value: 'ulasim', label: 'Ulaşım', icon: 'fa-car' },
+                { value: 'saglik', label: 'Sağlık', icon: 'fa-heartbeat' },
+                { value: 'eglence', label: 'Eğlence', icon: 'fa-gamepad' },
+                { value: 'egitim', label: 'Eğitim', icon: 'fa-graduation-cap' },
+                { value: 'giyim', label: 'Giyim', icon: 'fa-tshirt' },
+                { value: 'diger', label: 'Diğer', icon: 'fa-ellipsis-h' }
+            ]
+        };
+
+        const currencySymbols = { TRY: '₺', USD: '$', EUR: '€', GBP: '£' };
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initMonthSelector();
+            updateCategoryOptions();
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            loadData();
+            fetchRates();
+            setInterval(fetchRates, 60000);
+            initPullToRefresh();
+            initSwipeGestures();
+        });
+
+        // ==================== PULL TO REFRESH ====================
+        function initPullToRefresh() {
+            let startY = 0;
+            let isPulling = false;
+            const pullRefresh = document.getElementById('pullRefresh');
+
+            document.addEventListener('touchstart', (e) => {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].clientY;
+                    isPulling = true;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!isPulling) return;
+                const currentY = e.touches[0].clientY;
+                const diff = currentY - startY;
+
+                if (diff > 60 && window.scrollY === 0) {
+                    pullRefresh.classList.add('visible');
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', () => {
+                if (pullRefresh.classList.contains('visible')) {
+                    pullRefresh.classList.remove('visible');
+                    manualRefresh();
+                }
+                isPulling = false;
+            });
+        }
+
+        // ==================== SWIPE GESTURES ====================
+        function initSwipeGestures() {
+            const tickerBar = document.getElementById('tickerBar');
+            let startX = 0;
+            let scrollLeft = 0;
+
+            tickerBar.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].pageX - tickerBar.offsetLeft;
+                scrollLeft = tickerBar.scrollLeft;
+            }, { passive: true });
+
+            tickerBar.addEventListener('touchmove', (e) => {
+                const x = e.touches[0].pageX - tickerBar.offsetLeft;
+                const walk = (x - startX) * 1.5;
+                tickerBar.scrollLeft = scrollLeft - walk;
+            }, { passive: true });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== KUR ÇEKME ====================
+        async function fetchRates() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const apiDot = document.getElementById('apiDot');
+            const apiText = document.getElementById('apiText');
+
+            refreshBtn.classList.add('spinning');
+            apiDot.classList.remove('error', 'warning');
+            apiText.textContent = 'Güncelleniyor...';
+
+            try {
+                const forexResponse = await fetch('https://api.exchangerate-api.com/v4/latest/TRY');
+                const forexData = await forexResponse.json();
+
+                exchangeRates.USD = 1 / forexData.rates.USD;
+                exchangeRates.EUR = 1 / forexData.rates.EUR;
+                exchangeRates.GBP = 1 / forexData.rates.GBP;
+
+                const goldResponse = await fetch('https://api.gold-api.com/price/XAU');
+                const goldData = await goldResponse.json();
+
+                const goldPricePerOunceUSD = goldData.price || goldData.rate || 2300;
+                exchangeRates.GOLD_USD = goldPricePerOunceUSD;
+
+                const goldPricePerGramUSD = goldPricePerOunceUSD / 31.1035;
+                exchangeRates.GOLD = goldPricePerGramUSD * exchangeRates.USD;
+
+                apiText.textContent = 'Canlı veri aktif';
+                apiDot.style.background = 'var(--success)';
+
+                updateTicker();
+                document.getElementById('lastUpdate').textContent = 
+                    new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+            } catch (error) {
+                console.error('Kur hatası:', error);
+
+                if (!exchangeRates.GOLD || exchangeRates.GOLD === 1) {
+                    exchangeRates = { 
+                        USD: 32.50, 
+                        EUR: 35.20, 
+                        GBP: 41.30, 
+                        GOLD: 2450,
+                        GOLD_USD: 2300
+                    };
+                }
+
+                apiText.textContent = 'Demo veriler';
+                apiDot.style.background = 'var(--warning)';
+
+                updateTicker();
+            } finally {
+                refreshBtn.classList.remove('spinning');
+            }
+        }
+
+        function manualRefresh() {
+            fetchRates();
+            showNotification('Veriler yenileniyor...', 'success');
+        }
+
+        function updateTicker() {
+            const calcChange = (current, previous) => {
+                if (!previous || previous === 1) return { val: 0, isUp: true };
+                const change = ((current - previous) / previous) * 100;
+                return { val: change.toFixed(2), isUp: change >= 0 };
+            };
+
+            const goldChange = calcChange(exchangeRates.GOLD, previousRates.GOLD);
+            document.getElementById('goldPrice').textContent = '₺' + exchangeRates.GOLD.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2
+            });
+            document.getElementById('goldChange').textContent = 
+                (goldChange.isUp ? '+' : '') + goldChange.val + '%';
+            document.getElementById('goldChange').className = 'change ' + (goldChange.isUp ? 'up' : 'down');
+
+            const usdChange = calcChange(exchangeRates.USD, previousRates.USD);
+            document.getElementById('usdPrice').textContent = '₺' + exchangeRates.USD.toFixed(4);
+            document.getElementById('usdChange').textContent = 
+                (usdChange.isUp ? '+' : '') + usdChange.val + '%';
+            document.getElementById('usdChange').className = 'change ' + (usdChange.isUp ? 'up' : 'down');
+
+            const eurChange = calcChange(exchangeRates.EUR, previousRates.EUR);
+            document.getElementById('eurPrice').textContent = '₺' + exchangeRates.EUR.toFixed(4);
+            document.getElementById('eurChange').textContent = 
+                (eurChange.isUp ? '+' : '') + eurChange.val + '%';
+            document.getElementById('eurChange').className = 'change ' + (eurChange.isUp ? 'up' : 'down');
+
+            const gbpChange = calcChange(exchangeRates.GBP, previousRates.GBP);
+            document.getElementById('gbpPrice').textContent = '₺' + exchangeRates.GBP.toFixed(4);
+            document.getElementById('gbpChange').textContent = 
+                (gbpChange.isUp ? '+' : '') + gbpChange.val + '%';
+            document.getElementById('gbpChange').className = 'change ' + (gbpChange.isUp ? 'up' : 'down');
+
+            previousRates = { ...exchangeRates };
+        }
+
+        // ==================== PARA BİRİMİ ====================
+        function setCurrency(curr) {
+            currentCurrency = curr;
+            localStorage.setItem('budget_currency', curr);
+            document.querySelectorAll('.currency-toggle button').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === currencySymbols[curr]);
+            });
+            loadData();
+            updateTicker();
+        }
+
+        function formatMoney(amount) {
+            const converted = currentCurrency === 'TRY' ? amount : amount / exchangeRates[currentCurrency];
+            return currencySymbols[currentCurrency] + converted.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // ==================== AY SEÇİCİ ====================
+        function initMonthSelector() {
+            const selector = document.getElementById('monthSelector');
+            const months = [];
+            const now = new Date();
+
+            for (let i = 0; i < 12; i++) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const val = d.toISOString().slice(0, 7);
+                const label = d.toLocaleDateString('tr-TR', { month: 'short', year: 'numeric' });
+                months.push({ val, label });
+            }
+
+            selector.innerHTML = months.map(m => 
+                `<button class="month-btn ${m.val === selectedMonth ? 'active' : ''}" 
+                 onclick="selectMonth('${m.val}')">${m.label}</button>`
+            ).join('');
+        }
+
+        function selectMonth(month) {
+            selectedMonth = month;
+            initMonthSelector();
+            loadData();
+        }
+
+        // ==================== MODAL ====================
+        function openModal() {
+            document.getElementById('modal').classList.add('active');
+            setTimeout(() => document.getElementById('desc').focus(), 300);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('transactionForm').reset();
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            selectType('expense');
+        }
+
+        function selectType(type) {
+            selectedType = type;
+            document.querySelectorAll('.type-option').forEach(el => {
+                el.classList.toggle('selected', el.classList.contains(type));
+            });
+            updateCategoryOptions();
+        }
+
+        function updateCategoryOptions() {
+            const select = document.getElementById('category');
+            const opts = categories[selectedType];
+            select.innerHTML = '<option value="">Kategori seçin</option>' + 
+                opts.map(c => `<option value="${c.value}">${c.label}</option>`).join('');
+        }
+
+        // ==================== VERİ YÖNETİMİ ====================
+        function saveTransaction(e) {
+            e.preventDefault();
+
+            const transaction = {
+                id: Date.now(),
+                type: selectedType,
+                description: document.getElementById('desc').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                date: document.getElementById('date').value,
+                category: document.getElementById('category').value,
+                month: document.getElementById('date').value.slice(0, 7)
+            };
+
+            transactions.push(transaction);
+            localStorage.setItem('budget_transactions', JSON.stringify(transactions));
+
+            closeModal();
+            loadData();
+            showNotification('Kaydedildi!', 'success');
+        }
+
+        function deleteTransaction(id) {
+            if (confirm('Silinsin mi?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                localStorage.setItem('budget_transactions', JSON.stringify(transactions));
+                loadData();
+                showNotification('Silindi', 'success');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('TÜM veriler silinecek! Emin misiniz?')) {
+                transactions = [];
+                localStorage.removeItem('budget_transactions');
+                loadData();
+                showNotification('Tüm veriler silindi', 'success');
+            }
+        }
+
+        // ==================== DASHBOARD ====================
+        function loadData() {
+            const monthTransactions = transactions.filter(t => t.month === selectedMonth);
+            const incomes = monthTransactions.filter(t => t.type === 'income');
+            const expenses = monthTransactions.filter(t => t.type === 'expense');
+
+            const totalIncome = incomes.reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = expenses.reduce((sum, t) => sum + t.amount, 0);
+            const balance = totalIncome - totalExpense;
+
+            document.getElementById('totalIncome').textContent = formatMoney(totalIncome);
+            document.getElementById('totalExpense').textContent = formatMoney(totalExpense);
+            document.getElementById('netBalance').textContent = formatMoney(balance);
+            document.getElementById('netBalance').style.color = balance >= 0 ? 'var(--success)' : 'var(--danger)';
+
+            const max = Math.max(totalIncome, totalExpense) || 1;
+            document.getElementById('incomeProgress').style.width = (totalIncome / max * 100) + '%';
+            document.getElementById('expenseProgress').style.width = (totalExpense / max * 100) + '%';
+
+            document.getElementById('transactionCount').textContent = monthTransactions.length;
+            const avgExpense = expenses.length > 0 ? totalExpense / expenses.length : 0;
+            document.getElementById('avgExpense').textContent = formatMoney(avgExpense);
+
+            renderList('incomeList', incomes, 'income');
+            renderList('expenseList', expenses, 'expense');
+
+            updateCharts();
+        }
+
+        function renderList(elementId, items, type) {
+            const container = document.getElementById(elementId);
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Henüz ${type === 'income' ? 'gelir' : 'gider'} yok</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = items.sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(item => {
+                    const cat = categories[type].find(c => c.value === item.category) || { label: 'Diğer', icon: 'fa-question' };
+                    return `
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon ${type}">
+                                    <i class="fas ${cat.icon}"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>${item.description}</h4>
+                                    <p>${new Date(item.date).toLocaleDateString('tr-TR')} · ${cat.label}</p>
+                                    <span class="category-tag category-${item.category}">${cat.label}</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; flex-shrink: 0;">
+                                <span class="transaction-amount ${type}">${type === 'income' ? '+' : '-'}${formatMoney(item.amount)}</span>
+                                <button class="delete-btn" onclick="deleteTransaction(${item.id})">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // ==================== GRAFİKLER ====================
+        function updateCharts() {
+            updateCategoryChart();
+            updateTrendChart();
+        }
+
+        function updateCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const monthTransactions = transactions.filter(t => t.month === selectedMonth && t.type === 'expense');
+
+            const categoryTotals = {};
+            monthTransactions.forEach(t => {
+                categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+            });
+
+            const labels = Object.keys(categoryTotals).map(k => {
+                const cat = categories.expense.find(c => c.value === k);
+                return cat ? cat.label : k;
+            });
+            const data = Object.values(categoryTotals);
+
+            const colors = ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
+
+            if (categoryChart) categoryChart.destroy();
+
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 10 }] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 12, font: { size: 11 }, boxWidth: 12 } }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        function updateTrendChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+
+            const months = [];
+            const incomeData = [];
+            const expenseData = [];
+
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date();
+                d.setMonth(d.getMonth() - i);
+                const monthKey = d.toISOString().slice(0, 7);
+                const monthLabel = d.toLocaleDateString('tr-TR', { month: 'short' });
+
+                months.push(monthLabel);
+
+                const monthTrans = transactions.filter(t => t.month === monthKey);
+                incomeData.push(monthTrans.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0));
+                expenseData.push(monthTrans.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0));
+            }
+
+            if (trendChart) trendChart.destroy();
+
+            trendChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { label: 'Gelir', data: incomeData, backgroundColor: '#10b981', borderRadius: 6, barPercentage: 0.6 },
+                        { label: 'Gider', data: expenseData, backgroundColor: '#ef4444', borderRadius: 6, barPercentage: 0.6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // ==================== BİLDİRİM ====================
+        function showNotification(text, type) {
+            const notif = document.getElementById('notification');
+            const notifText = document.getElementById('notificationText');
+            notifText.textContent = text;
+            notif.className = 'notification ' + type + ' show';
+
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 2500);
+        }
+
+        // Modal dışına tıklama
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) closeModal();
+        });
+
+        // ESC tuşu
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
